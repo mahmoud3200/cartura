@@ -16,8 +16,12 @@ export class OrdersQueriesRepository {
     });
   }
 
-  async listForUser(userId: string, query: ListOrdersQuery) {
-    const where = buildOrderWhere(query, userId);
+  async listForUser(
+    userId: string,
+    query: ListOrdersQuery,
+    searchIds: string[] | null = null,
+  ) {
+    const where = buildOrderWhere(query, userId, searchIds);
     const [items, total] = await Promise.all([
       prisma.order.findMany({
         where,
@@ -32,8 +36,8 @@ export class OrdersQueriesRepository {
     return createPaginatedResult(items, total, query);
   }
 
-  async list(query: ListOrdersQuery) {
-    const where = buildOrderWhere(query);
+  async list(query: ListOrdersQuery, searchIds: string[] | null = null) {
+    const where = buildOrderWhere(query, undefined, searchIds);
     const [items, total] = await Promise.all([
       prisma.order.findMany({
         where,
@@ -75,6 +79,7 @@ export class OrdersQueriesRepository {
 function buildOrderWhere(
   query: ListOrdersQuery,
   userId?: string,
+  searchIds: string[] | null = null,
 ): Prisma.OrderWhereInput {
   const where: Prisma.OrderWhereInput = userId ? { userId } : {};
 
@@ -82,7 +87,9 @@ function buildOrderWhere(
   if (query.paymentMethod) {
     where.payment = { paymentMethod: query.paymentMethod };
   }
-  if (query.q) {
+  if (searchIds !== null) {
+    where.id = { in: searchIds };
+  } else if (query.q) {
     where.OR = [
       { orderNumber: { contains: query.q, mode: "insensitive" } },
       { user: { email: { contains: query.q, mode: "insensitive" } } },

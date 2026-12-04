@@ -9,9 +9,18 @@ The local Redis service is defined in `compose.redis.yml`. When background worke
 - outbox delivery;
 - notification delivery;
 - stale order processing;
-- pending media cleanup.
+- pending media cleanup;
+- Elasticsearch document sync.
 
 Worker startup is coordinated in `backend/src/infrastructure/workers/background-workers.ts`. Disable workers only when the environment intentionally runs them in another process or does not need asynchronous delivery.
+
+## Elasticsearch search sync
+
+`GET ...?q=` search endpoints for products, categories, users, roles, orders, refunds, payments, and payment webhook events use Elasticsearch when `SEARCH_ENABLED=true`. Structured filters, authorization, pagination, and response mapping still go through the normal service/repository path; Elasticsearch only resolves the matching ids for the text query. If Elasticsearch is unavailable, the query path falls back to the original Postgres `contains` filters.
+
+Postgres triggers emit `pg_notify('cartura_search_changes', ...)` for indexed tables and related tables that affect search documents (for example category/product membership and order address/item changes). `backend/src/modules/search/search-change-listener.ts` listens on that channel and enqueues a BullMQ `search-index` job. `search-indexer.service.ts` reloads the current row from Postgres and indexes or deletes the corresponding Elasticsearch document.
+
+Local Elasticsearch runs in `compose.search.yml`. Run `pnpm search:up` to start it, `pnpm search:reindex` to backfill all documents, and `pnpm dev:backend` to start Redis, Elasticsearch, contracts watch, and the API together.
 
 ## Transactional outbox
 

@@ -69,8 +69,12 @@ const activeRefundStatuses = [
 const MAX_SERIALIZABLE_TRANSACTION_ATTEMPTS = 3;
 
 export class RefundsRepository {
-  async list(query: ListRefundsQuery, userId?: string) {
-    const where = buildRefundWhere(query, userId);
+  async list(
+    query: ListRefundsQuery,
+    userId?: string,
+    searchIds: string[] | null = null,
+  ) {
+    const where = buildRefundWhere(query, userId, searchIds);
     const [items, totalItems] = await Promise.all([
       prisma.refund.findMany({
         where,
@@ -501,8 +505,10 @@ export class RefundsRepository {
 function buildRefundWhere(
   query: ListRefundsQuery,
   userId?: string,
+  searchIds: string[] | null = null,
 ): Prisma.RefundWhereInput {
   const where: Prisma.RefundWhereInput = {};
+  if (searchIds !== null) where.id = { in: searchIds };
   if (query.status) where.status = query.status;
   if (query.paymentId) where.paymentId = query.paymentId;
   if (query.orderId || userId) {
@@ -513,6 +519,26 @@ function buildRefundWhere(
       },
     };
   }
+
+  if (searchIds === null && query.q) {
+    where.OR = [
+      { providerRefundId: { contains: query.q, mode: "insensitive" } },
+      { reason: { contains: query.q, mode: "insensitive" } },
+      { reasonCode: { contains: query.q, mode: "insensitive" } },
+      { status: { contains: query.q, mode: "insensitive" } },
+      { resolution: { contains: query.q, mode: "insensitive" } },
+      { refundMethod: { contains: query.q, mode: "insensitive" } },
+      { currency: { contains: query.q, mode: "insensitive" } },
+      { payment: { order: { orderNumber: { contains: query.q, mode: "insensitive" } } } },
+      { payment: { order: { user: { name: { contains: query.q, mode: "insensitive" } } } } },
+      { payment: { order: { user: { email: { contains: query.q, mode: "insensitive" } } } } },
+      { initiator: { name: { contains: query.q, mode: "insensitive" } } },
+      { initiator: { email: { contains: query.q, mode: "insensitive" } } },
+      { reviewer: { name: { contains: query.q, mode: "insensitive" } } },
+      { reviewer: { email: { contains: query.q, mode: "insensitive" } } },
+    ];
+  }
+
   return where;
 }
 

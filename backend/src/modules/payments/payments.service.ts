@@ -7,6 +7,7 @@ import {
 import { conflictError, notFoundError } from "../../shared/errors/index.js";
 import { auditLogsRepository } from "../audit-logs/audit-logs.repository.js";
 import type { AuditContext } from "../audit-logs/audit-logs.types.js";
+import { searchQueryService } from "../search/index.js";
 import {
   paymentsRepository,
   type PaymentsRepository,
@@ -37,8 +38,25 @@ export class PaymentsService {
     return this.webhooks.process(payload, { hmac });
   }
 
-  listWebhookEvents(query: ListPaymentWebhookEventsQuery) {
-    return this.repository.listWebhookEvents(query);
+  async list(query: {
+    q?: string;
+    status?: string;
+    provider?: string;
+    orderId?: string;
+    page: number;
+    limit: number;
+  }) {
+    const searchIds = query.q
+      ? await searchQueryService.searchIds("payment", query.q)
+      : null;
+    return this.repository.list(query, searchIds);
+  }
+
+  async listWebhookEvents(query: ListPaymentWebhookEventsQuery) {
+    const searchIds = query.q
+      ? await searchQueryService.searchIds("paymentWebhookEvent", query.q)
+      : null;
+    return this.repository.listWebhookEvents(query, searchIds);
   }
 
   async getWebhookEvent(eventId: string) {

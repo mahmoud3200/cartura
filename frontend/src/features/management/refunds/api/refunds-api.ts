@@ -14,13 +14,14 @@ import {
 } from "@/features/management/shared/api/management-api";
 export async function listManagementRefunds(
   input: ManagementPaginationInput &
-    Pick<ListRefundsQuery, "status" | "paymentId" | "orderId">,
+    Pick<ListRefundsQuery, "q" | "status" | "paymentId" | "orderId">,
 ) {
   return fetchManagementPaginated(
     "/api/v1/management/refunds",
     refundSchema,
     input,
     {
+      q: input.q,
       status: input.status,
       paymentId: input.paymentId,
       orderId: input.orderId,

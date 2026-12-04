@@ -38,8 +38,8 @@ export class UsersRepository {
     });
   }
 
-  async list(query: ListUsersQuery) {
-    const where = buildUserWhere(query);
+  async list(query: ListUsersQuery, searchIds: string[] | null = null) {
+    const where = buildUserWhere(query, searchIds);
     const { skip, take } = getPaginationParams(query);
 
     const [items, total] = await Promise.all([
@@ -138,10 +138,15 @@ export class UsersRepository {
   }
 }
 
-function buildUserWhere(query: ListUsersQuery): Prisma.UserWhereInput {
+function buildUserWhere(
+  query: ListUsersQuery,
+  searchIds: string[] | null = null,
+): Prisma.UserWhereInput {
   const where: Prisma.UserWhereInput = {};
 
-  if (query.q) {
+  if (searchIds !== null) {
+    where.id = { in: searchIds };
+  } else if (query.q) {
     where.OR = [
       { name: { contains: query.q, mode: "insensitive" } },
       { firstName: { contains: query.q, mode: "insensitive" } },

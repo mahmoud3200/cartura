@@ -27,8 +27,25 @@ export class PaymentsRepository {
     return this.queries.getForUser(userId, paymentId);
   }
 
-  listWebhookEvents(query: ListPaymentWebhookEventsQuery) {
-    return this.queries.listWebhookEvents(query);
+  list(
+    query: {
+      q?: string;
+      status?: string;
+      provider?: string;
+      orderId?: string;
+      page: number;
+      limit: number;
+    },
+    searchIds: string[] | null = null,
+  ) {
+    return this.queries.list(query, searchIds);
+  }
+
+  listWebhookEvents(
+    query: ListPaymentWebhookEventsQuery,
+    searchIds: string[] | null = null,
+  ) {
+    return this.queries.listWebhookEvents(query, searchIds);
   }
 
   getWebhookEvent(eventId: string) {

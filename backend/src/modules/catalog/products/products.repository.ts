@@ -19,12 +19,16 @@ export class ProductsRepository {
     private readonly mutations = new ProductsMutationRepository(),
   ) {}
 
-  list(query: ListProductsQuery) {
-    return this.queries.list(query);
+  list(query: ListProductsQuery, searchIds: string[] | null = null) {
+    return this.queries.list(query, searchIds);
   }
 
-  listByCategory(categorySlug: string, query: ListProductsQuery) {
-    return this.queries.listByCategory(categorySlug, query);
+  listByCategory(
+    categorySlug: string,
+    query: ListProductsQuery,
+    searchIds: string[] | null = null,
+  ) {
+    return this.queries.listByCategory(categorySlug, query, searchIds);
   }
 
   findActiveById(productId: string) {

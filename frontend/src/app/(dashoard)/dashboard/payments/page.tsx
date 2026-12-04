@@ -10,8 +10,9 @@ import { ManagementFilters } from "@/features/management/shared/components/manag
 import { requireManagementRouteAccess } from "@/features/management/shared/lib/require-management-access";
 import { PaginationControls } from "@/shared/ui/pagination-controls";
 import {
-  getManagementPage,
   getManagementFilter,
+  getManagementPage,
+  getManagementQuery,
   type ManagementSearchParams,
 } from "@/features/management/shared/lib/management-search-params";
 
@@ -23,6 +24,7 @@ export default async function PaymentsPage({
   searchParams: ManagementSearchParams;
 }) {
   const params = await searchParams;
+  const q = getManagementQuery(params.q);
   const status = paymentWebhookEventStatusSchema
     .optional()
     .catch(undefined)
@@ -36,6 +38,7 @@ export default async function PaymentsPage({
   const events = await listManagementWebhookEvents({
       page: getManagementPage(params.page),
       limit: PAYMENT_EVENTS_PAGE_SIZE,
+      q,
       status,
       provider,
     });
@@ -48,6 +51,8 @@ export default async function PaymentsPage({
       />
       <ManagementFilters
         action="/dashboard/payments"
+        query={q}
+        queryPlaceholder="Search payment webhook events"
         selects={[
           {
             name: "status",

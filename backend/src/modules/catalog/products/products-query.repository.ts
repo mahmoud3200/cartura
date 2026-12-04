@@ -35,12 +35,16 @@ export type ProductWithRelations = Prisma.ProductGetPayload<{
 }>;
 
 export class ProductsQueryRepository {
-  list(query: ListProductsQuery) {
-    return this.listMatching(query);
+  list(query: ListProductsQuery, searchIds: string[] | null = null) {
+    return this.listMatching(query, undefined, searchIds);
   }
 
-  listByCategory(categorySlug: string, query: ListProductsQuery) {
-    return this.listMatching(query, categorySlug);
+  listByCategory(
+    categorySlug: string,
+    query: ListProductsQuery,
+    searchIds: string[] | null = null,
+  ) {
+    return this.listMatching(query, categorySlug, searchIds);
   }
 
   findActiveById(productId: string) {
@@ -67,8 +71,9 @@ export class ProductsQueryRepository {
   private async listMatching(
     query: ListProductsQuery,
     categorySlug?: string,
+    searchIds: string[] | null = null,
   ) {
-    const where = buildProductWhere(query, categorySlug);
+    const where = buildProductWhere(query, categorySlug, searchIds);
     const { skip, take } = getPaginationParams(query);
 
     const [items, total] = await Promise.all([
@@ -89,12 +94,15 @@ export class ProductsQueryRepository {
 export function buildProductWhere(
   query: ListProductsQuery,
   categorySlug?: string,
+  searchIds: string[] | null = null,
 ): Prisma.ProductWhereInput {
   const where: Prisma.ProductWhereInput = {
     isDeleted: false,
   };
 
-  if (query.q) {
+  if (searchIds !== null) {
+    where.id = { in: searchIds };
+  } else if (query.q) {
     where.OR = [
       { name: { contains: query.q, mode: "insensitive" } },
       { description: { contains: query.q, mode: "insensitive" } },

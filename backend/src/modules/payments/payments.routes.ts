@@ -27,6 +27,12 @@ paymentsRouter.get(
 
 managementPaymentsRouter.use(requireAuthentication);
 managementPaymentsRouter.get(
+  "/",
+  readRateLimit,
+  requirePermissions(PERMISSIONS.PAYMENT_WEBHOOKS_READ),
+  paymentsController.list,
+);
+managementPaymentsRouter.get(
   "/webhook-events",
   readRateLimit,
   requirePermissions(PERMISSIONS.PAYMENT_WEBHOOKS_READ),

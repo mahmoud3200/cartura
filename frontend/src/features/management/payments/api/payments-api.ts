@@ -14,13 +14,14 @@ import {
 
 export async function listManagementWebhookEvents(
   input: ManagementPaginationInput &
-    Pick<ListPaymentWebhookEventsQuery, "status" | "provider" | "paymentId">,
+    Pick<ListPaymentWebhookEventsQuery, "q" | "status" | "provider" | "paymentId">,
 ) {
   return fetchManagementPaginated(
     "/api/v1/management/payments/webhook-events",
     paymentWebhookEventSchema,
     input,
     {
+      q: input.q,
       status: input.status,
       provider: input.provider,
       paymentId: input.paymentId,

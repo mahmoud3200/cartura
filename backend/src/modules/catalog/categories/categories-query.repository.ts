@@ -40,10 +40,12 @@ type CategoryAncestorRow = CategoryAncestor & {
 type CategoryReader = Pick<Prisma.TransactionClient, "category">;
 
 export class CategoriesQueryRepository {
-  async list(query: ListCategoriesQuery) {
+  async list(query: ListCategoriesQuery, searchIds: string[] | null = null) {
     const { skip, take } = getPaginationParams(query);
     const where: Prisma.CategoryWhereInput = { ...visibleCategoryWhere };
-    if (query.q !== undefined) {
+    if (searchIds !== null) {
+      where.id = { in: searchIds };
+    } else if (query.q !== undefined) {
       where.OR = [
         { name: { contains: query.q, mode: "insensitive" } },
         { slug: { contains: query.q, mode: "insensitive" } },

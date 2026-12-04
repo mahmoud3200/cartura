@@ -19,6 +19,7 @@ import {
   notFoundError,
 } from "../../shared/errors/index.js";
 import type { AuditContext } from "../audit-logs/audit-logs.types.js";
+import { searchQueryService } from "../search/index.js";
 import { mapOrderLinesToPaymobItems } from "./orders.paymob.js";
 import {
   createExpiredOrderNotification,
@@ -167,12 +168,18 @@ export class OrdersService {
     return { order, checkoutUrl };
   }
 
-  listForUser(userId: string, query: ListOrdersQuery) {
-    return this.repository.listForUser(userId, query);
+  async listForUser(userId: string, query: ListOrdersQuery) {
+    const searchIds = query.q
+      ? await searchQueryService.searchIds("order", query.q)
+      : null;
+    return this.repository.listForUser(userId, query, searchIds);
   }
 
-  list(query: ListOrdersQuery) {
-    return this.repository.list(query);
+  async list(query: ListOrdersQuery) {
+    const searchIds = query.q
+      ? await searchQueryService.searchIds("order", query.q)
+      : null;
+    return this.repository.list(query, searchIds);
   }
 
   async getForUser(userId: string, orderId: string) {

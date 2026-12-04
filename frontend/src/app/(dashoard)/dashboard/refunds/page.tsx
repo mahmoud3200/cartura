@@ -11,8 +11,9 @@ import { formatStatus } from "@/features/management/shared/lib/admin-utils";
 import { requireManagementRouteAccess } from "@/features/management/shared/lib/require-management-access";
 import { PaginationControls } from "@/shared/ui/pagination-controls";
 import {
-  getManagementPage,
   getManagementFilter,
+  getManagementPage,
+  getManagementQuery,
   type ManagementSearchParams,
 } from "@/features/management/shared/lib/management-search-params";
 
@@ -24,6 +25,7 @@ export default async function RefundsPage({
   searchParams: ManagementSearchParams;
 }) {
   const params = await searchParams;
+  const q = getManagementQuery(params.q);
   const status = refundStatusSchema
     .optional()
     .catch(undefined)
@@ -33,6 +35,7 @@ export default async function RefundsPage({
   const refunds = await listManagementRefunds({
     page: getManagementPage(params.page),
     limit: REFUNDS_PAGE_SIZE,
+    q,
     status,
   });
 
@@ -44,6 +47,8 @@ export default async function RefundsPage({
       />
       <ManagementFilters
         action="/dashboard/refunds"
+        query={q}
+        queryPlaceholder="Search returns or refunds"
         selects={[
           {
             name: "status",

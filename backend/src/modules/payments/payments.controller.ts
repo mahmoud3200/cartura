@@ -8,6 +8,7 @@ import { parseInput } from "../../shared/validation/parse-input.js";
 import { getAuditContext } from "../audit-logs/audit-context.js";
 import { mapPayment, mapPaymentWebhookEvent } from "./payments.mapper.js";
 import {
+  listPaymentsQuerySchema,
   listPaymentWebhookEventsQuerySchema,
   paymentIdParamsSchema,
   paymentWebhookEventIdParamsSchema,
@@ -41,6 +42,24 @@ export class PaymentsController {
       res.status(200).json({
         data: reprocessPaymentWebhookResponseSchema.parse(result),
       });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  list: RequestHandler = async (req, res, next) => {
+    try {
+      const query = parseInput(listPaymentsQuerySchema, req.query);
+      const payments = await paymentsService.list({
+        page: query.page,
+        limit: query.limit,
+        ...(query.q !== undefined ? { q: query.q } : {}),
+        ...(query.status !== undefined ? { status: query.status } : {}),
+        ...(query.provider !== undefined ? { provider: query.provider } : {}),
+        ...(query.orderId !== undefined ? { orderId: query.orderId } : {}),
+      });
+
+      res.status(200).json(mapPaginatedResult(payments, mapPayment));
     } catch (error) {
       next(error);
     }

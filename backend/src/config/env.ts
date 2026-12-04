@@ -107,6 +107,32 @@ const envSchema = z
       .default(true),
     REDIS_CACHE_TTL_SECONDS: z.coerce.number().int().positive().default(60),
     BULLMQ_PREFIX: z.string().trim().min(1).default("cartura"),
+
+    ELASTICSEARCH_NODE: z
+      .string()
+      .trim()
+      .min(1)
+      .default("http://localhost:9200"),
+    ELASTICSEARCH_INDEX_PREFIX: z
+      .string()
+      .trim()
+      .min(1)
+      .default("cartura"),
+    ELASTICSEARCH_REQUEST_TIMEOUT_MS: z.coerce
+      .number()
+      .int()
+      .positive()
+      .default(10_000),
+    SEARCH_ENABLED: z
+      .enum(["true", "false"])
+      .transform((value) => value === "true")
+      .default(true),
+    SEARCH_SYNC_ENABLED: z
+      .enum(["true", "false"])
+      .transform((value) => value === "true")
+      .default(true),
+    SEARCH_INDEX_CONCURRENCY: z.coerce.number().int().positive().default(5),
+
     RATE_LIMIT_ENABLED: z
       .enum(["true", "false"])
       .transform((value) => value === "true")
@@ -192,6 +218,17 @@ const envSchema = z
         code: "custom",
         message: "REDIS_URL must use the redis or rediss protocol",
         path: ["REDIS_URL"],
+      });
+    }
+
+    if (
+      values.SEARCH_ENABLED &&
+      !isHttpUrl(values.ELASTICSEARCH_NODE)
+    ) {
+      context.addIssue({
+        code: "custom",
+        message: "ELASTICSEARCH_NODE must use the http or https protocol",
+        path: ["ELASTICSEARCH_NODE"],
       });
     }
 
@@ -337,4 +374,13 @@ function isRedisUrl(value: string): boolean {
 
 function isHttpsUrl(value: string): boolean {
   return new URL(value).protocol === "https:";
+}
+
+function isHttpUrl(value: string): boolean {
+  try {
+    const protocol = new URL(value).protocol;
+    return protocol === "http:" || protocol === "https:";
+  } catch {
+    return false;
+  }
 }

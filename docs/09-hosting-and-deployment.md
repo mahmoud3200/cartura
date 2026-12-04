@@ -2,9 +2,9 @@
 
 Cartura is not a single stateless web process. A production deployment has a
 Next.js frontend and BFF, a persistent Express API, PostgreSQL, Redis-backed
-rate limits and BullMQ work, and several external providers. Host each part on
-the runtime that matches its lifecycle instead of forcing the whole monorepo
-onto one serverless platform.
+rate limits and BullMQ work, Elasticsearch-backed search sync, and several
+external providers. Host each part on the runtime that matches its lifecycle
+instead of forcing the whole monorepo onto one serverless platform.
 
 ## Recommended production topology
 
@@ -29,15 +29,17 @@ Use these providers for the following responsibilities:
 | Express API and BullMQ workers | Railway | A persistent Node.js process can listen for HTTP traffic and keep Redis-backed workers running. |
 | PostgreSQL | Railway Postgres | It can remain on the same private network and in the same deployment region as Express. |
 | Backend Redis | Railway Redis | BullMQ and `ioredis` need a normal Redis connection close to the persistent backend. |
+| Elasticsearch | Managed Elasticsearch/OpenSearch or a private Railway service | Stores search documents and serves `q` lookups. It can be rebuilt from Postgres. |
 | BFF rate-limit Redis | Upstash Redis | The Next.js BFF already uses the Upstash REST client, which fits serverless functions. |
 | Transactional email | Resend SMTP on Railway Pro, or an HTTPS provider adapter | Cartura needs reliable delivery for authentication codes and commerce notifications. |
 | Product media | Cloudinary | Cartura stores media metadata in PostgreSQL but delegates image storage and transformation. |
 
 This split follows the current application boundaries. Vercel Functions have a
 finite invocation lifetime, while `backend/src/server.ts` starts scheduled
-BullMQ work and keeps it alive for the life of the API process. Do not deploy
-the current Express server as a Vercel Function unless background work is first
-extracted into a different durable worker architecture.
+BullMQ work and keeps a Postgres `LISTEN` connection for search sync alive for
+the life of the API process. Do not deploy the current Express server as a
+Vercel Function unless background work is first extracted into a different
+durable worker architecture.
 
 Railway is the recommended starting point, not a permanent scaling ceiling. A
 larger installation can later move Express, PostgreSQL, and Redis to AWS, GCP,
@@ -176,6 +178,12 @@ Configure the core production values:
 | `VERCEL_OIDC_SUBJECT` | `owner:<team-slug>:project:<project-name>:environment:production`. |
 | `BACKGROUND_WORKERS_ENABLED` | `true`. |
 | `BULLMQ_PREFIX` | A unique environment value such as `cartura:production`. |
+| `ELASTICSEARCH_NODE` | Private Elasticsearch/OpenSearch URL reachable by the backend. |
+| `ELASTICSEARCH_INDEX_PREFIX` | A unique value such as `cartura-production`. |
+| `ELASTICSEARCH_REQUEST_TIMEOUT_MS` | `10000`. |
+| `SEARCH_ENABLED` | `true`. |
+| `SEARCH_SYNC_ENABLED` | `true`. |
+| `SEARCH_INDEX_CONCURRENCY` | `5`, or lower if the cluster is small. |
 | `RATE_LIMIT_ENABLED` | `true`. |
 | `RATE_LIMIT_REDIS_PREFIX` | A unique value such as `cartura:production:rl:api`. |
 | `TRUST_PROXY` | Configure the exact proxy topology. Start with a single trusted Railway edge hop and verify the derived client IP in staging; account for any extra CDN or proxy. |

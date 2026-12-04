@@ -12,6 +12,7 @@ import {
 
 import type { AuditContext } from "../../audit-logs/audit-logs.types.js";
 import { mediaService } from "../../media/media.service.js";
+import { searchQueryService } from "../../search/index.js";
 import {
   catalogHttpError,
   conflictError,
@@ -30,12 +31,18 @@ export class ProductsService {
     private readonly repository: ProductsRepository = productsRepository,
   ) {}
 
-  list(query: ListProductsQuery) {
-    return this.repository.list(query);
+  async list(query: ListProductsQuery) {
+    const searchIds = query.q
+      ? await searchQueryService.searchIds("product", query.q)
+      : null;
+    return this.repository.list(query, searchIds);
   }
 
-  listByCategory(categorySlug: string, query: ListProductsQuery) {
-    return this.repository.listByCategory(categorySlug, query);
+  async listByCategory(categorySlug: string, query: ListProductsQuery) {
+    const searchIds = query.q
+      ? await searchQueryService.searchIds("product", query.q)
+      : null;
+    return this.repository.listByCategory(categorySlug, query, searchIds);
   }
 
   async getBySlug(slug: string) {

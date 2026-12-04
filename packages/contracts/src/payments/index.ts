@@ -35,7 +35,15 @@ export const paymentWebhookEventIdParamsSchema = z.object({
   eventId: z.uuid(),
 }).strict();
 
+export const listPaymentsQuerySchema = paginatedQuerySchema({
+  q: z.string().trim().min(1).max(120).optional(),
+  status: paymentRecordStatusSchema.optional(),
+  provider: paymentRecordProviderSchema.optional(),
+  orderId: z.uuid().optional(),
+});
+
 export const listPaymentWebhookEventsQuerySchema = paginatedQuerySchema({
+  q: z.string().trim().min(1).max(120).optional(),
   status: paymentWebhookEventStatusSchema.optional(),
   provider: paymentProviderSchema.optional(),
   paymentId: z.uuid().optional(),
@@ -108,6 +116,7 @@ export type PaymentWebhookEventIdParams = z.infer<
 export type ListPaymentWebhookEventsQuery = z.infer<
   typeof listPaymentWebhookEventsQuerySchema
 >;
+export type ListPaymentsQuery = z.infer<typeof listPaymentsQuerySchema>;
 export type PaymentWebhookEvent = z.infer<typeof paymentWebhookEventSchema>;
 export type PaymentProvider = z.infer<typeof paymentProviderSchema>;
 export type PaymentRecordProvider = z.infer<

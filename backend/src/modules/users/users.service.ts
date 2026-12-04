@@ -8,6 +8,7 @@ import {
 } from "@cartura/contracts/audit-logs";
 
 import type { AuditContext } from "../audit-logs/audit-logs.types.js";
+import { searchQueryService } from "../search/index.js";
 import {
   accountDisabledError,
   accountSuspendedError,
@@ -59,7 +60,10 @@ export class UsersService {
 
   async list(query: ListUsersQuery) {
     await this.repository.activateExpiredSuspensions();
-    return this.repository.list(query);
+    const searchIds = query.q
+      ? await searchQueryService.searchIds("user", query.q)
+      : null;
+    return this.repository.list(query, searchIds);
   }
 
   async getById(userId: string) {

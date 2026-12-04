@@ -86,6 +86,7 @@ export const confirmRefundItemReceivedRequestSchema = z.object({
 }).strict();
 
 export const listRefundsQuerySchema = paginatedQuerySchema({
+  q: z.string().trim().min(1).max(120).optional(),
   status: refundStatusSchema.optional(),
   paymentId: z.uuid().optional(),
   orderId: z.uuid().optional(),

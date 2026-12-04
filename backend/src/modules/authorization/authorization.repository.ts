@@ -38,8 +38,8 @@ export class AuthorizationRepository {
     return permissions.map((permission) => permission.id);
   }
 
-  async findRoles(query: ListRolesQuery) {
-    const where = buildRoleWhere(query);
+  async findRoles(query: ListRolesQuery, searchIds: string[] | null = null) {
+    const where = buildRoleWhere(query, searchIds);
     const { skip, take } = getPaginationParams(query);
 
     const [items, total] = await Promise.all([
@@ -295,7 +295,14 @@ export type RoleWithPermissions = Prisma.RoleGetPayload<{
   include: typeof roleWithPermissionsInclude;
 }>;
 
-function buildRoleWhere(query: ListRolesQuery): Prisma.RoleWhereInput {
+function buildRoleWhere(
+  query: ListRolesQuery,
+  searchIds: string[] | null = null,
+): Prisma.RoleWhereInput {
+  if (searchIds !== null) {
+    return { id: { in: searchIds } };
+  }
+
   if (!query.q) {
     return {};
   }

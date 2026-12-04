@@ -1,4 +1,5 @@
 export {
+  listPaymentsQuerySchema,
   listPaymentWebhookEventsQuerySchema,
   paymentIdParamsSchema,
   paymentWebhookEventIdParamsSchema,

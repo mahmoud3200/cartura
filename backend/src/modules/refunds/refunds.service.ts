@@ -8,6 +8,7 @@ import type {
 import { paymobClient } from "../../infrastructure/payments/paymob.client.js";
 import { conflictError, notFoundError } from "../../shared/errors/index.js";
 import type { AuditContext } from "../audit-logs/audit-logs.types.js";
+import { searchQueryService } from "../search/index.js";
 import { throwRefundPersistenceError } from "./refunds.errors.js";
 import {
   refundsRepository,
@@ -30,12 +31,18 @@ export class RefundsService {
     > = paymobClient,
   ) {}
 
-  list(query: ListRefundsQuery) {
-    return this.repository.list(query);
+  async list(query: ListRefundsQuery) {
+    const searchIds = query.q
+      ? await searchQueryService.searchIds("refund", query.q)
+      : null;
+    return this.repository.list(query, undefined, searchIds);
   }
 
-  listForUser(userId: string, query: ListRefundsQuery) {
-    return this.repository.list(query, userId);
+  async listForUser(userId: string, query: ListRefundsQuery) {
+    const searchIds = query.q
+      ? await searchQueryService.searchIds("refund", query.q)
+      : null;
+    return this.repository.list(query, userId, searchIds);
   }
 
   async requestReturn(

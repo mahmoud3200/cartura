@@ -1,5 +1,7 @@
 # Cartura (Still in development)
 
+![Alt text describing the image](docs/screenshots/01-hero-section.png)
+
 Cartura is an open-source e-commerce application built as a pnpm monorepo. It combines a Next.js storefront and management interface, an Express API, shared Zod contracts, PostgreSQL persistence, Better Auth, Redis-backed background work, Cloudinary media, and Paymob payments.
 
 ## Who is Cartura built for?
@@ -13,7 +15,7 @@ Use Cartura as a starting point: keep the parts that fit, replace the parts that
 - Node.js 22 LTS recommended
 - Corepack with pnpm 11.9.0
 - PostgreSQL with a local database named `cartura`, or another database reflected in `DATABASE_URL`
-- Docker with Docker Compose for the bundled Redis development service
+- Docker with Docker Compose for the bundled Redis and Elasticsearch development services
 - Optional provider credentials for Google OAuth, SMTP email, Cloudinary media, and Paymob card payments and refunds
 
 ## Quick start
@@ -48,11 +50,13 @@ Use Cartura as a starting point: keep the parts that fit, replace the parts that
 
    Run this setup command after first installing the project and whenever you intentionally need to apply new migrations or reseed development data. Normal development startup does not reseed the database.
 
-5. In the first terminal, start Redis, the shared contracts watcher, and the Express API:
+5. In the first terminal, start Redis, Elasticsearch, the shared contracts watcher, and the Express API:
 
    ```bash
    pnpm run dev:backend
    ```
+
+   Run `pnpm search:reindex` once if you need to backfill existing Postgres rows into Elasticsearch.
 
    Wait for `Cartura API running at http://localhost:4000` before continuing. If the backend does not reach this message, inspect the first terminal and resolve the reported startup error.
 
@@ -99,8 +103,11 @@ pnpm dev:setup
 pnpm typecheck
 pnpm test
 pnpm build
+pnpm search:reindex
 pnpm redis:logs
 pnpm redis:down
+pnpm search:logs
+pnpm search:down
 ```
 
 ## Contributing

@@ -10,6 +10,7 @@ import {
 
 import type { AuditContext } from "../../audit-logs/audit-logs.types.js";
 import { mediaService } from "../../media/media.service.js";
+import { searchQueryService } from "../../search/index.js";
 import {
   catalogHttpError,
   conflictError,
@@ -26,8 +27,11 @@ export class CategoriesService {
     private readonly repository: CategoriesRepository = categoriesRepository,
   ) {}
 
-  list(query: ListCategoriesQuery) {
-    return this.repository.list(query);
+  async list(query: ListCategoriesQuery) {
+    const searchIds = query.q
+      ? await searchQueryService.searchIds("category", query.q)
+      : null;
+    return this.repository.list(query, searchIds);
   }
 
   async getBySlug(slug: string) {

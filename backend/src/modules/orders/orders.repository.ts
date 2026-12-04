@@ -413,12 +413,16 @@ export class OrdersRepository {
     return this.queries.findCheckoutByIdempotencyKey(userId, idempotencyKey);
   }
 
-  listForUser(userId: string, query: ListOrdersQuery) {
-    return this.queries.listForUser(userId, query);
+  listForUser(
+    userId: string,
+    query: ListOrdersQuery,
+    searchIds: string[] | null = null,
+  ) {
+    return this.queries.listForUser(userId, query, searchIds);
   }
 
-  list(query: ListOrdersQuery) {
-    return this.queries.list(query);
+  list(query: ListOrdersQuery, searchIds: string[] | null = null) {
+    return this.queries.list(query, searchIds);
   }
 
   findForUser(userId: string, orderId: string) {

@@ -19,8 +19,8 @@ export class CategoriesRepository {
     private readonly mutations = new CategoriesMutationRepository(),
   ) {}
 
-  list(query: ListCategoriesQuery) {
-    return this.queries.list(query);
+  list(query: ListCategoriesQuery, searchIds: string[] | null = null) {
+    return this.queries.list(query, searchIds);
   }
 
   findActiveById(categoryId: string) {

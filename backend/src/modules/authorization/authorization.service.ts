@@ -30,6 +30,7 @@ import {
   cantChangeProtectedUserRoleError,
 } from "./authorization.errors.js";
 import { hasPrismaErrorCode } from "./authorization.persistence.js";
+import { searchQueryService } from "../search/index.js";
 
 export class AuthorizationService {
   constructor(
@@ -40,8 +41,11 @@ export class AuthorizationService {
     return this.repository.findPermissions();
   }
 
-  listRoles(query: ListRolesQuery) {
-    return this.repository.findRoles(query);
+  async listRoles(query: ListRolesQuery) {
+    const searchIds = query.q
+      ? await searchQueryService.searchIds("role", query.q)
+      : null;
+    return this.repository.findRoles(query, searchIds);
   }
 
   listAssignableUserRoles() {
