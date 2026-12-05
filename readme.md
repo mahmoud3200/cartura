@@ -1,6 +1,6 @@
 # Cartura (Still in development)
 
-![Alt text describing the image](docs/screenshots/01-hero-section.png)
+![Screenshot of the hero section of cartura](docs/screenshots/01-hero-section.png)
 
 Cartura is an open-source e-commerce application built as a pnpm monorepo. It combines a Next.js storefront and management interface, an Express API, shared Zod contracts, PostgreSQL persistence, Better Auth, Redis-backed background work, Cloudinary media, and Paymob payments.
 
