@@ -2,31 +2,38 @@ import { z } from "zod";
 
 import { dataListResponseSchema, dataResponseSchema } from "../common/index.js";
 
-const textSchema = (min: number, max: number) =>
-  z.string().trim().min(min).max(max);
+const textSchema = (label: string, min: number, max: number) =>
+  z
+    .string()
+    .trim()
+    .min(min, `${label} must be at least ${min} characters.`)
+    .max(max, `${label} must be ${max} characters or fewer.`);
 
 const phoneNumberSchema = z
   .string()
   .trim()
-  .min(5)
-  .max(30)
-  .regex(/^[+\d\s().-]+$/, "Phone number contains invalid characters");
+  .min(5, "Phone number must be at least 5 characters.")
+  .max(30, "Phone number must be 30 characters or fewer.")
+  .regex(
+    /^[+\d\s().-]+$/,
+    "Phone number can only contain digits, spaces, +, parentheses, periods, or hyphens.",
+  );
 
 const postalCodeSchema = z
   .string()
   .trim()
-  .max(30)
-  .regex(/^\d*$/, "Postal code must contain numbers only");
+  .max(30, "Postal code must be 30 characters or fewer.")
+  .regex(/^\d*$/, "Postal code must contain numbers only.");
 
 export const createAddressRequestSchema = z
   .object({
-    addressName: textSchema(2, 80),
-    recipientName: textSchema(2, 120),
+    addressName: textSchema("Address name", 2, 80),
+    recipientName: textSchema("Recipient name", 2, 120),
     phoneNumber: phoneNumberSchema,
-    country: textSchema(2, 80),
-    city: textSchema(2, 80),
-    area: textSchema(1, 120),
-    streetAddress: textSchema(5, 250),
+    country: textSchema("Country", 2, 80),
+    city: textSchema("City", 2, 80),
+    area: textSchema("Area or district", 1, 120),
+    streetAddress: textSchema("Street address", 5, 250),
     postalCode: postalCodeSchema
       .transform((value) => (value.length === 0 ? undefined : value))
       .optional(),
@@ -36,13 +43,13 @@ export const createAddressRequestSchema = z
 
 export const updateAddressRequestSchema = z
   .object({
-    addressName: textSchema(2, 80).optional(),
-    recipientName: textSchema(2, 120).optional(),
+    addressName: textSchema("Address name", 2, 80).optional(),
+    recipientName: textSchema("Recipient name", 2, 120).optional(),
     phoneNumber: phoneNumberSchema.optional(),
-    country: textSchema(2, 80).optional(),
-    city: textSchema(2, 80).optional(),
-    area: textSchema(1, 120).optional(),
-    streetAddress: textSchema(5, 250).optional(),
+    country: textSchema("Country", 2, 80).optional(),
+    city: textSchema("City", 2, 80).optional(),
+    area: textSchema("Area or district", 1, 120).optional(),
+    streetAddress: textSchema("Street address", 5, 250).optional(),
     postalCode: postalCodeSchema
       .transform((value) => (value.length === 0 ? null : value))
       .nullable()
@@ -50,7 +57,7 @@ export const updateAddressRequestSchema = z
   })
   .strict()
   .refine((input) => Object.keys(input).length > 0, {
-    message: "At least one field is required",
+    message: "Make at least one change before saving.",
   });
 
 export const addressResponseSchema = z.object({

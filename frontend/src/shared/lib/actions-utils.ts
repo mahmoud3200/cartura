@@ -18,10 +18,21 @@ export function getOptionalString(formData: FormData, key: string) {
 }
 
 export function validationFailure(error: z.ZodError): AuthActionState {
+  const flattened = z.flattenError(error);
+  const firstFieldError = Object.values(flattened.fieldErrors)
+    .flat()
+    .find((message): message is string => typeof message === "string");
+  const firstFormError = flattened.formErrors.find(
+    (message): message is string => typeof message === "string",
+  );
+
   return {
     ok: false,
-    message: "Check the highlighted fields and try again.",
-    fieldErrors: z.flattenError(error).fieldErrors,
+    message:
+      firstFieldError ??
+      firstFormError ??
+      "Check the highlighted fields and try again.",
+    fieldErrors: flattened.fieldErrors,
   };
 }
 

@@ -34,18 +34,18 @@ export function AddressFormFields({
 }) {
   return (
     <div className="grid gap-4 sm:grid-cols-2">
-      <AddressField id={`${idPrefix}-name`} label="Address name" name="addressName" value={values.addressName} error={fieldErrors?.addressName?.[0]} autoComplete="off" />
-      <AddressField id={`${idPrefix}-recipient`} label="Recipient name" name="recipientName" value={values.recipientName} error={fieldErrors?.recipientName?.[0]} autoComplete="name" />
-      <AddressField id={`${idPrefix}-phone`} label="Phone number" name="phoneNumber" value={values.phoneNumber} error={fieldErrors?.phoneNumber?.[0]} autoComplete="tel" />
+      <AddressField id={`${idPrefix}-name`} label="Address name" name="addressName" value={values.addressName} error={fieldErrors?.addressName?.[0]} autoComplete="off" placeholder="Home, Office, etc." />
+      <AddressField id={`${idPrefix}-recipient`} label="Recipient name" name="recipientName" value={values.recipientName} error={fieldErrors?.recipientName?.[0]} autoComplete="name" placeholder="Full name" />
+      <AddressField id={`${idPrefix}-phone`} label="Phone number" name="phoneNumber" value={values.phoneNumber} error={fieldErrors?.phoneNumber?.[0]} autoComplete="tel" placeholder="+20 100 000 0000" />
       <CountryField
         id={`${idPrefix}-country`}
         value={values.country}
         error={fieldErrors?.country?.[0]}
       />
-      <AddressField id={`${idPrefix}-city`} label="City" name="city" value={values.city} error={fieldErrors?.city?.[0]} autoComplete="address-level2" />
-      <AddressField id={`${idPrefix}-area`} label="Area or district" name="area" value={values.area} error={fieldErrors?.area?.[0]} autoComplete="address-level3" />
+      <AddressField id={`${idPrefix}-city`} label="City" name="city" value={values.city} error={fieldErrors?.city?.[0]} autoComplete="address-level2" placeholder="City" />
+      <AddressField id={`${idPrefix}-area`} label="Area or district" name="area" value={values.area} error={fieldErrors?.area?.[0]} autoComplete="address-level3" placeholder="Area or district" />
       <div className="sm:col-span-2">
-        <AddressField id={`${idPrefix}-street`} label="Street address" name="streetAddress" value={values.streetAddress} error={fieldErrors?.streetAddress?.[0]} autoComplete="street-address" />
+        <AddressField id={`${idPrefix}-street`} label="Street address" name="streetAddress" value={values.streetAddress} error={fieldErrors?.streetAddress?.[0]} autoComplete="street-address" placeholder="Street, building, apartment" />
       </div>
       <AddressField
         id={`${idPrefix}-postal`}
@@ -58,6 +58,7 @@ export function AddressFormFields({
         pattern="[0-9]*"
         maxLength={30}
         title="Use numbers only."
+        placeholder="Optional"
         required={false}
       />
       {includeDefault ? (
@@ -77,6 +78,7 @@ function AddressField({
   value,
   error,
   autoComplete,
+  placeholder,
   inputMode,
   pattern,
   maxLength,
@@ -89,6 +91,7 @@ function AddressField({
   value?: string;
   error?: string;
   autoComplete: string;
+  placeholder?: string;
   inputMode?: "numeric";
   pattern?: string;
   maxLength?: number;
@@ -105,6 +108,7 @@ function AddressField({
         name={name}
         defaultValue={value}
         autoComplete={autoComplete}
+        placeholder={placeholder}
         inputMode={inputMode}
         pattern={pattern}
         maxLength={maxLength}
