@@ -20,12 +20,6 @@ const provider = isProduction ? "upstash" : "memory";
 const upstashUrl = process.env.UPSTASH_REDIS_REST_URL?.trim() ?? "";
 const upstashToken = process.env.UPSTASH_REDIS_REST_TOKEN?.trim() ?? "";
 
-if (isProduction && enabled && (!upstashUrl || !upstashToken)) {
-  throw new Error(
-    "UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN are required when BFF rate limiting is enabled in production",
-  );
-}
-
 export const bffRateLimitConfig = {
   enabled,
   provider,
@@ -40,3 +34,20 @@ export const bffRateLimitConfig = {
     privileged: { limit: 10, window: "10 m", failClosed: true },
   } satisfies Record<BffRateLimitPolicyName, BffRateLimitPolicy>,
 } as const;
+
+export class BffRateLimitConfigError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "BffRateLimitConfigError";
+  }
+}
+
+export function assertBffRateLimitUpstashConfig(): void {
+  if (!isProduction || !enabled) return;
+
+  if (!upstashUrl || !upstashToken) {
+    throw new BffRateLimitConfigError(
+      "UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN are required when BFF rate limiting is enabled in production",
+    );
+  }
+}

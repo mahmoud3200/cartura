@@ -11,7 +11,9 @@ import { headers } from "next/headers";
 import { getAuthSessionToken } from "@/shared/api/auth-token";
 
 import {
+  assertBffRateLimitUpstashConfig,
   bffRateLimitConfig,
+  BffRateLimitConfigError,
   type BffRateLimitPolicy,
   type BffRateLimitPolicyName,
 } from "./rate-limit.config";
@@ -28,7 +30,9 @@ type MemoryEntry = { count: number; reset: number };
 
 const memoryCounters = new Map<string, MemoryEntry>();
 const upstashRedis =
-  bffRateLimitConfig.provider === "upstash"
+  bffRateLimitConfig.provider === "upstash" &&
+  bffRateLimitConfig.upstash.url &&
+  bffRateLimitConfig.upstash.token
     ? new Redis(bffRateLimitConfig.upstash)
     : null;
 const limiters = new Map<BffRateLimitPolicyName, Ratelimit>();
@@ -143,6 +147,7 @@ async function consume(
     );
   } catch (error) {
     if (error instanceof BffRateLimitError) throw error;
+    if (error instanceof BffRateLimitConfigError) throw error;
 
     console.error("BFF rate-limit store failure", { policy: policyName, error });
     handleStoreFailure(policyName, policy);
@@ -163,6 +168,10 @@ async function limit(
   policy: BffRateLimitPolicy,
   identifier: string,
 ): Promise<LimitResult> {
+  if (bffRateLimitConfig.provider === "upstash") {
+    assertBffRateLimitUpstashConfig();
+  }
+
   if (!upstashRedis) {
     return limitInMemory(policyName, policy, identifier);
   }

@@ -247,7 +247,7 @@ These variables belong in `frontend/.env` for local work and in the Next.js depl
 | `UPSTASH_REDIS_REST_URL` | empty | Upstash REST endpoint used only by the production BFF limiter. Required in production when the BFF limiter is enabled. |
 | `UPSTASH_REDIS_REST_TOKEN` | empty | Secret token authenticating Upstash REST requests. Required with the URL; keep it server-only. |
 
-Empty Upstash values are correct for local development because `NODE_ENV` selects the in-memory provider. A production build with BFF rate limiting enabled throws during configuration loading if either Upstash value is missing.
+Empty Upstash values are correct for local development because `NODE_ENV` selects the in-memory provider. In a production-mode run, BFF rate limiting fails fast when a protected BFF operation is actually executed without Upstash credentials (for example during `next build` prerender/data collection or at request time). To run a local production build without Upstash, set `BFF_RATE_LIMIT_ENABLED=false`; real deployments should keep it enabled and configure Upstash.
 
 ### Backend Express
 

@@ -11,19 +11,26 @@ import { headers } from "next/headers";
 
 type InternalAuthMode = "vercel-oidc" | "shared-secret" | "disabled";
 
-const mode = (process.env.CARTURA_INTERNAL_AUTH_MODE ??
-  (process.env.NODE_ENV === "production"
-    ? "vercel-oidc"
-    : "disabled")) as InternalAuthMode;
+function resolveInternalAuthMode(): InternalAuthMode {
+  const configuredMode = process.env.CARTURA_INTERNAL_AUTH_MODE?.trim();
+  const mode = (configuredMode ||
+    (process.env.NODE_ENV === "production"
+      ? "vercel-oidc"
+      : "disabled")) as InternalAuthMode;
 
-if (!(["vercel-oidc", "shared-secret", "disabled"] as const).includes(mode)) {
-  throw new Error(`Unsupported CARTURA_INTERNAL_AUTH_MODE: ${mode}`);
-}
+  if (
+    !(["vercel-oidc", "shared-secret", "disabled"] as const).includes(mode)
+  ) {
+    throw new Error(`Unsupported CARTURA_INTERNAL_AUTH_MODE: ${mode}`);
+  }
 
-if (process.env.NODE_ENV === "production" && mode === "disabled") {
-  throw new Error(
-    "CARTURA_INTERNAL_AUTH_MODE cannot be disabled in production",
-  );
+  if (process.env.NODE_ENV === "production" && mode === "disabled") {
+    throw new Error(
+      "CARTURA_INTERNAL_AUTH_MODE cannot be disabled in production. Use vercel-oidc, or shared-secret for local production builds.",
+    );
+  }
+
+  return mode;
 }
 
 export async function getInternalServiceHeaders(): Promise<
@@ -50,6 +57,8 @@ export async function getInternalServiceAuthorizationHeaders(): Promise<
 }
 
 async function getAuthorizationValue(): Promise<string | null> {
+  const mode = resolveInternalAuthMode();
+
   if (mode === "disabled") return null;
 
   if (mode === "shared-secret") {
