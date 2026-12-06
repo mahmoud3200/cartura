@@ -95,6 +95,7 @@ Read these in order if you are new to the project:
 7. [Testing and quality](docs/07-testing-and-quality.md)
 8. [Rate limiting](docs/08-rate-limiting.md)
 9. [Hosting and deployment](docs/09-hosting-and-deployment.md)
+10. [Paymob setup and webhook testing](docs/10-paymob.md)
 
 ## Common commands
 
