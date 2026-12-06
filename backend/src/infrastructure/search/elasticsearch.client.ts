@@ -14,13 +14,14 @@ const client = env.SEARCH_ENABLED
     })
   : null;
 
-const indexPrefix = env.ELASTICSEARCH_INDEX_PREFIX
-  .toLowerCase()
-  .replace(/[^a-z0-9_-]/g, "_");
+const indexPrefix = env.ELASTICSEARCH_INDEX_PREFIX.toLowerCase().replace(
+  /[^a-z0-9_-]/g,
+  "_",
+);
 
 const INDEX_SETTINGS: estypes.IndicesIndexSettings = {
-  // Allows the 2-24 ngram tokenizer below; ES defaults this limit to 1.
-  max_ngram_diff: 22,
+  // Allows the 1-24 ngram tokenizer below; ES defaults this limit to 1.
+  max_ngram_diff: 23,
   analysis: {
     analyzer: {
       cartura_index: {
@@ -37,7 +38,7 @@ const INDEX_SETTINGS: estypes.IndicesIndexSettings = {
     tokenizer: {
       cartura_ngram: {
         type: "ngram",
-        min_gram: 2,
+        min_gram: 1,
         max_gram: 24,
         token_chars: ["letter", "digit"],
       },
